@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rust Code Raider</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #1e1e1e;
+        color: white;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        color: #ff4b4b;
+    }
+    button {
+        background-color: #ff4b4b;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        font-size: 16px;
+        margin: 5px;
+        cursor: pointer;
+        border-radius: 5px;
+    }
+    button:hover {
+        background-color: #ff7777;
+    }
+    input {
+        padding: 8px;
+        font-size: 16px;
+        margin: 5px;
+        border: none;
+        border-radius: 5px;
+        outline: none;
+    }
+    #codeList {
+        margin-top: 20px;
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #444;
+        padding: 10px;
+        background-color: #2c2c2c;
+    }
+    .code-item {
+        font-size: 18px;
+        padding: 2px;
+        border-bottom: 1px solid #444;
+    }
+    a {
+        display: block;
+        margin-top: 20px;
+        color: #00bfff;
+        text-decoration: none;
+        font-weight: bold;
+    }
+    a:hover {
+        text-decoration: underline;
+    }
+</style>
+</head>
+<body>
+
+<h1>Rust Code Raider</h1>
+<p>Total Codes Generated: <span id="totalCount">0</span></p>
+
+<button onclick="generateCode()">Generate Random Code</button>
+<br>
+<input type="text" id="customCode" placeholder="Enter custom 4-digit code">
+<button onclick="addCustomCode()">Add Custom Code</button>
+<br>
+<button onclick="resetCodes()">Reset</button>
+
+<div id="codeList"></div>
+
+<a href="https://ko-fi.com/fade4866" target="_blank">☕ Support me on Ko-fi</a>
+
+<script>
+    let usedCodes = new Set();
+    let totalCount = 0;
+
+    // Load saved codes from localStorage
+    window.onload = function() {
+        let saved = localStorage.getItem("rustCodes");
+        if (saved) {
+            usedCodes = new Set(JSON.parse(saved));
+            totalCount = usedCodes.size;
+            document.getElementById("totalCount").textContent = totalCount;
+            usedCodes.forEach(code => addCodeToList(code, false));
+        }
+    };
+
+    function saveCodes() {
+        localStorage.setItem("rustCodes", JSON.stringify([...usedCodes]));
+    }
+
+    function generateCode() {
+        if (usedCodes.size >= 10000) {
+            alert("All possible codes have been used!");
+            return;
+        }
+        let code;
+        do {
+            code = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+        } while (usedCodes.has(code));
+
+        addCode(code);
+    }
+
+    function addCustomCode() {
+        let code = document.getElementById("customCode").value.trim();
+        if (!/^\d{4}$/.test(code)) {
+            alert("Please enter a valid 4-digit code.");
+            return;
+        }
+        if (usedCodes.has(code)) {
+            alert("This code is already used.");
+            return;
+        }
+        addCode(code);
+        document.getElementById("customCode").value = "";
+    }
+
+    function addCode(code) {
+        usedCodes.add(code);
+        totalCount++;
+        document.getElementById("totalCount").textContent = totalCount;
+        addCodeToList(code, true);
+        saveCodes();
+    }
+
+    function addCodeToList(code, toTop) {
+        let codeDiv = document.createElement("div");
+        codeDiv.className = "code-item";
+        codeDiv.textContent = code;
+        if (toTop) {
+            document.getElementById("codeList").prepend(codeDiv);
+        } else {
+            document.getElementById("codeList").appendChild(codeDiv);
+        }
+    }
+
+    function resetCodes() {
+        if (!confirm("Are you sure you want to reset all codes?")) return;
+        usedCodes.clear();
+        totalCount = 0;
+        document.getElementById("totalCount").textContent = totalCount;
+        document.getElementById("codeList").innerHTML = "";
+        localStorage.removeItem("rustCodes");
+    }
+</script>
+
+</body>
+</html>
